@@ -65,8 +65,9 @@ import { getItemText, getSlideText } from "../edit/scripts/textStyle"
 import type { EditInput } from "../edit/values/boxes"
 import { VideoPlayer } from "../media/video/videoPlayer"
 import { clearBackground, clearSlide, clearTimers } from "../output/clear"
-import { areObjectsEqual, clone, keysToID, removeDuplicates, sortByName, sortObject } from "./array"
+import { areObjectsEqual, clone, keysToID, removeDuplicates } from "./array"
 import { getExtension, getFileName, getMediaLayerType, getMediaType, removeExtension } from "./media"
+import { placeOutputLast, sortByOutputOrder, sortOutputs } from "./outputOrder"
 import { createDestination, hasStreamableDestination } from "./rtmpDestinations"
 import { getLayoutRef } from "./show"
 import { getFewestOutputLines, getItemWithMostLines } from "./showActions"
@@ -124,7 +125,7 @@ export function toggleOutputs(outputIds: string[] | null = null, options: { forc
     if (!outputsList.length) return
 
     // sort so display order can be changed! (needs app restart)
-    const sortedOutputList = sortObject(sortByName(outputsList), "stageOutput")
+    const sortedOutputList = sortOutputs(outputsList)
 
     const visibleOutputs = sortedOutputList.filter((a) => !a.invisible)
     const primaryVisibleId = visibleOutputs[0]?.id || outputIds[0]
@@ -626,9 +627,7 @@ export function clearOverlayTimer(outputId: string, overlayId: string) {
 
 export function getAllOutputs() {
     if (!Object.keys(get(outputs)).length) return [{ ...clone(defaultOutput), id: "default" }]
-    // sort by normal first A-Z, then stage A-Z
-    return sortObject(sortByName(keysToID(get(outputs))), "stageOutput")
-    // return sortByName(keysToID(get(outputs)))
+    return sortOutputs(keysToID(get(outputs)))
 }
 export function getAllEnabledOutputs() {
     const outputsList = getAllOutputs()
@@ -699,7 +698,7 @@ export function getFirstActiveOutput(_updater: any = null) {
 let sortedOutputs: (Output & { id: string })[] = []
 
 export function getActiveOutputs(updater: Outputs = get(outputs), hasToBeActive = true, removeKeyOutput = false, shouldRemoveStageOutput = false) {
-    sortedOutputs = sortByName(keysToID(updater || {}))
+    sortedOutputs = sortByOutputOrder(keysToID(updater || {}))
 
     let enabled = sortedOutputs.filter((a) => a.enabled === true && (removeKeyOutput ? !(a as any).isKeyOutput : true) && (shouldRemoveStageOutput ? !a.stageOutput : true))
 
@@ -1168,6 +1167,8 @@ export function addOutput(onlyFirst = false, styleId = "", enabled = true, name 
         if (n) output[id].name = output[id].name + " " + n
         if (onlyFirst) output[id].name = translateText("theme.primary")
 
+        placeOutputLast(output, id)
+
         // show
         if (enabled && !onlyFirst) send(OUTPUT, ["CREATE"], { id, ...output[id] })
         if (enabled && !onlyFirst && get(outputDisplay)) toggleOutput(id)
@@ -1219,6 +1220,7 @@ export function enableStageOutput(options: any = {}) {
             screen: null,
             ...options
         }
+        placeOutputLast(a, id)
 
         send(OUTPUT, ["CREATE"], { ...a[id], id })
 

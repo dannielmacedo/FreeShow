@@ -11,6 +11,7 @@
     export let tabs: any[]
     export let value: string
     export let newLabel = "settings.add"
+    export let draggable = false
 
     let tabsElem: HTMLDivElement | undefined
     let isScrollable = false
@@ -59,7 +60,7 @@
                 {@const active = value === tab.id}
                 {@const style = getStyle(tab.id)}
 
-                <SelectElem {id} data={{ id: tab.id }} fill>
+                <SelectElem {id} data={{ id: tab.id }} {draggable} trigger={draggable ? "row" : null} borders="edges" fill>
                     <button {style} class="tab {getTabClass(tab)}" class:active on:click={() => open(tab.id)}>
                         <slot {tab} />
                     </button>

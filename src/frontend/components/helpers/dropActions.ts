@@ -8,7 +8,7 @@ import type { DropData, Selected } from "../../../types/Main"
 import type { Item, Slide, SlideAction } from "../../../types/Show"
 import { sendMain } from "../../IPC/main"
 import { changeLayout, changeSlideGroups } from "../../show/slides"
-import { actions, actionTags, activeDrawerTab, activeEdit, activePage, activePopup, activeProject, activeShow, alertMessage, audioFolders, audioPlaylists, audioStreams, drawerTabsData, editingProjectTemplate, effectsLibrary, media, mediaFolders, overlays, playerVideos, projects, projectTemplates, refreshEditSlide, scenes, scriptureSettings, shows, showsCache, slidesOptions, templates, timers, timerTags, variables, variableTags } from "../../stores"
+import { actions, actionTags, activeDrawerTab, activeEdit, activePage, activePopup, activeProject, activeShow, alertMessage, audioFolders, audioPlaylists, audioStreams, drawerTabsData, editingProjectTemplate, effectsLibrary, media, mediaFolders, outputs, overlays, playerVideos, projects, projectTemplates, refreshEditSlide, scenes, scriptureSettings, shows, showsCache, slidesOptions, templates, timers, timerTags, toggleOutputEnabled, variables, variableTags } from "../../stores"
 import { newToast } from "../../utils/common"
 import { getAccess } from "../../utils/profile"
 import { audioExtensions, imageExtensions, mediaExtensions, presentationExtensions, videoExtensions } from "../../values/extensions"
@@ -24,6 +24,7 @@ import { history, historyAwait } from "./history"
 import { downloadOnlineMedia, getExtension, getFileName, getMediaLayerType, getMediaStyle, getMediaType, removeExtension } from "./media"
 import { addToPos, getIndexes, mover } from "./mover"
 import { updateActiveSceneOutputs } from "./output"
+import { moveOutputs } from "./outputOrder"
 import { getLayoutRef } from "./show"
 import { getVariableNameId } from "./showActions"
 import { _show } from "./shows"
@@ -608,6 +609,13 @@ export const dropActions = {
             })
             return effects
         })
+    },
+    outputs: ({ drag, drop }: Data) => {
+        if (drag.id !== "output" || !drop.data?.id) return
+
+        const movedIds = drag.data.map(({ id }) => id)
+        toggleOutputEnabled.set(true) // disable preview output transitions (to prevent visual svelte bug)
+        outputs.update((a) => moveOutputs(a, movedIds, drop.data.id, !!drop.trigger?.includes("end")))
     },
     scenes: ({ drag, drop }: Data, history: History) => {
         const sceneId = drop.data?.id || (typeof drop.data === "string" ? drop.data : "") || (get(activePage) === "edit" && get(activeEdit).type === "scene" ? get(activeEdit).id || "" : "")

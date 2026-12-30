@@ -2162,6 +2162,7 @@ const clickActions = {
 
                 // don't reset these values
                 newOutput.name = currentOutput.name
+                if (currentOutput.order !== undefined) newOutput.order = currentOutput.order
                 newOutput.out = currentOutput.out
                 if (!currentOutput.enabled) newOutput.active = true
                 if (currentOutput.stageOutput) newOutput.stageOutput = currentOutput.stageOutput

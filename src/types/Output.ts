@@ -12,6 +12,7 @@ export interface Output {
     enabled: boolean
     active: boolean
     name: string
+    order?: number // custom position, sorted by name if not set
     color: string
     bounds: { x: number; y: number; width: number; height: number }
     boundsLocked?: boolean

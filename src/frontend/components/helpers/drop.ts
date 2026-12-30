@@ -11,7 +11,7 @@ import { addToPos } from "./mover"
 import { deselect } from "./select"
 import { getFileName } from "./media"
 
-export type DropAreas = "all_slides" | "slides" | "slide" | "edit" | "shows" | "project" | "projects" | "overlays" | "templates" | "scenes" | "navigation" | "audio_playlist" | "effects_library"
+export type DropAreas = "all_slides" | "slides" | "slide" | "edit" | "shows" | "project" | "projects" | "overlays" | "templates" | "scenes" | "navigation" | "audio_playlist" | "effects_library" | "outputs"
 
 const areas = {
     all_slides: ["template"],
@@ -33,7 +33,8 @@ const areaChildren = {
     all_slides: [],
     navigation: ["show", "show_drawer", "media", "audio", "audio_effect", "overlay", "template", "action", "global_timer", "variable"],
     audio_playlist: ["audio"],
-    effects_library: ["audio", "audio_effect", "media"]
+    effects_library: ["audio", "audio_effect", "media"],
+    outputs: ["output"]
 }
 
 export function validateDrop(id: string, selectedId: SelectIds | null, children = false): boolean {
@@ -56,7 +57,7 @@ export async function ondrop(e: any, id: string) {
     let elem: HTMLElement | null = null
     if (e !== null) {
         // if (id === "project" || sel.id === "slide" || sel.id === "group" || sel.id === "global_group" || sel.id === "media") elem = e.target.closest(".selectElem")
-        if (id === "project" || id === "projects" || id === "slides" || id === "all_slides" || id === "navigation" || id === "templates" || id === "audio_playlist" || id === "effects_library") elem = e.target.closest(".selectElem")
+        if (id === "project" || id === "projects" || id === "slides" || id === "all_slides" || id === "navigation" || id === "templates" || id === "audio_playlist" || id === "effects_library" || id === "outputs") elem = e.target.closest(".selectElem")
         else if (id === "slide") elem = e.target.querySelector(".selectElem")
     }
 

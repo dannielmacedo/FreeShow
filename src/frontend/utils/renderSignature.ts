@@ -28,7 +28,7 @@ const CONTROL = new Set([
 ])
 
 // output fields no page draws from; any other field counts, so a new field splits outputs
-const NOT_DRAWN = new Set(["id", "name", "color", "screen", "boundsLocked", "alwaysOnTop", "taskbar", "hideFromPreview", "invisible", "ndi", "ndiData", "omt", "omtData", "blackmagic", "blackmagicData", "webrtc", "webrtcData", "rtmp", "rtmpData"])
+const NOT_DRAWN = new Set(["id", "name", "order", "color", "screen", "boundsLocked", "alwaysOnTop", "taskbar", "hideFromPreview", "invisible", "ndi", "ndiData", "omt", "omtData", "blackmagic", "blackmagicData", "webrtc", "webrtcData", "rtmp", "rtmpData"])
 
 const sent: { [channel: string]: any } = {}
 // per output: last DRAW and DRAW_TOOL sent to it, and a hash of the DRAW data painted while the tool was "paint"

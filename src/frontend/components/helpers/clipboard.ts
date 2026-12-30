@@ -77,6 +77,7 @@ import { history } from "./history"
 import { deleteStore } from "./historyStores"
 import { getFileName, removeExtension } from "./media"
 import { updateActiveSceneOutputs } from "./output"
+import { placeOutputLast } from "./outputOrder"
 import { select } from "./select"
 import { loadShows } from "./setShow"
 import { checkName, getLayoutRef, removeTemplatesFromShow, updateShowsList } from "./show"
@@ -1310,6 +1311,7 @@ const duplicateActions = {
         data.forEach(({ id }) => {
             const output = clone(get(outputs)[id])
             id = uid()
+            outputs.update((a) => placeOutputLast(a, id, output))
             history({ id: "UPDATE", newData: { data: output, replace: { name: output.name + " 2" } }, oldData: { id }, location: { page: "settings", id: "settings_output" } })
         })
     },

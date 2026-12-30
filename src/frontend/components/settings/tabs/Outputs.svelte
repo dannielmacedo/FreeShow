@@ -11,8 +11,9 @@
     import { newToast } from "../../../utils/common"
     import { translateText } from "../../../utils/language"
     import { destroy, receive, send } from "../../../utils/request"
-    import { clone, keysToID, sortByName, sortObject } from "../../helpers/array"
+    import { clone, keysToID } from "../../helpers/array"
     import { addRtmpDestination, checkFFmpeg, removeRtmpDestination, startRtmpStreaming, startStreaming, stopRtmpStreaming, stopStreaming, toggleOutput, updateOutputRtmpData, updateOutputWebrtcData, updateRtmpDestination } from "../../helpers/output"
+    import { sortOutputs } from "../../helpers/outputOrder"
     import { hasStreamableDestination } from "../../helpers/rtmpDestinations"
     import { changeSingleOutputStyle } from "../../helpers/showActions"
     import InputRow from "../../input/InputRow.svelte"
@@ -25,7 +26,7 @@
     import MaterialToggleSwitch from "../../inputs/MaterialToggleSwitch.svelte"
 
     let outputsList: Output[] = []
-    $: outputsList = sortObject(sortByName(keysToID($outputs)), "stageOutput")
+    $: outputsList = sortOutputs(keysToID($outputs))
 
     let currentOutput: Output | null = null
     $: if ($currentOutputSettings) currentOutput = clone({ id: $currentOutputSettings, ...$outputs[$currentOutputSettings] })
